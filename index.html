@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hành trình Khách hàng — Aviatek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600;1,700;1,800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F8F3E7;
+    --paper2:#EFE6CF;
+    --ink:#173A6B;        /* mực xanh navy đậm - tiêu đề, viền, icon */
+    --ink2:#2657A8;        /* xanh dương vừa - icon phụ, số liệu */
+    --ink-soft:#5478AC;    /* xanh nhạt - phụ đề */
+    --text:#26324D;        /* xanh than - chữ nội dung, dễ đọc hơn đen thuần */
+    --highlight:#FFDD57;   /* vàng dạ quang - highlight marker */
+    --red:#D6483B;         /* đỏ - cảnh báo, điều nên tránh */
+    --red-soft:#F4D9D2;
+    --green:#2E8B57;       /* xanh lá - điều nên làm, tích cực */
+    --green-soft:#DCEEE2;
+    --gold:#C99A2E;        /* vàng đồng - ngôi sao, ghi nhớ */
+    --muted:#8C8264;
+    --white:#FFFFFF;
+    --line: rgba(23,58,107,0.15);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;background:#0f1b33;overflow:hidden;}
+  body{font-family:'Be Vietnam Pro',"Segoe UI",Roboto,Arial,sans-serif; color:var(--text);}
+
+  .deck{
+    display:flex;
+    height:100vh;
+    width:100vw;
+    transition: transform .55s cubic-bezier(.65,0,.35,1);
+  }
+  .slide{
+    position:relative;
+    flex:0 0 100vw;
+    height:100vh;
+    background:
+      radial-gradient(ellipse at top right, rgba(23,58,107,0.05), transparent 55%),
+      repeating-linear-gradient(0deg, transparent, transparent 38px, rgba(23,58,107,0.035) 39px),
+      var(--paper);
+    padding: 8.2vh 5.5vw 4vh 5.5vw;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  .slide::before{
+    content:"";
+    position:absolute; inset:0;
+    box-shadow: inset 0 0 120px rgba(23,58,107,0.08);
+    pointer-events:none;
+  }
+
+  .eyebrow{
+    font-weight:800;
+    font-style:italic;
+    font-size:clamp(16px,1.5vw,21px);
+    color:var(--ink2);
+    display:flex; align-items:center; gap:10px;
+    margin:0 0 4px 0;
+    letter-spacing:.01em;
+    line-height:1.5;
+  }
+  .eyebrow .num{
+    display:inline-flex; align-items:center; justify-content:center;
+    width:1.7em;height:1.7em; border-radius:50%;
+    background:var(--ink); color:var(--white); font-style:normal; font-family:'Be Vietnam Pro'; font-weight:800; font-size:.68em;
+    box-shadow:2px 2px 0 rgba(23,58,107,0.18);
+  }
+  h1.slide-title{
+    font-size:clamp(30px,4.3vw,52px);
+    font-weight:800;
+    color:var(--ink);
+    margin:2px 0 8px 0;
+    letter-spacing:-0.01em;
+    line-height:1.18;
+  }
+  .subtitle{
+    font-size:clamp(15px,1.35vw,20px);
+    color:var(--ink-soft);
+    font-weight:600;
+    margin:0 0 1.4vh 0;
+    max-width:920px;
+    line-height:1.5;
+  }
+  .hl{
+    background: linear-gradient(180deg, transparent 56%, var(--highlight) 56%, var(--highlight) 90%, transparent 90%);
+    padding:0 3px;
+    color:var(--ink);
+    font-weight:700;
+  }
+  .hl-red{ color:var(--red); font-weight:800; }
+  .hl-green{ color:var(--green); font-weight:800; }
+
+  .content{ flex:1; min-height:0; display:flex; flex-direction:column; }
+
+  /* generic card */
+  .card{
+    background:var(--white);
+    border:2.5px solid var(--ink);
+    border-radius:16px;
+    box-shadow:5px 5px 0 rgba(23,58,107,0.10);
+    padding:16px 18px;
+  }
+
+  svg.icon{ stroke:var(--ink); stroke-width:1.7; fill:none; stroke-linecap:round; stroke-linejoin:round; }
+  svg.icon.thin{ stroke-width:1.4; }
+
+  .badge{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:12.5px; font-weight:700; color:var(--ink);
+    background:var(--paper2); border:1.5px solid var(--line);
+    border-radius:999px; padding:3px 10px;
+  }
+
+  /* pill / marker-style header used inside cards, matching highlighted headings in the reference sheets */
+  .pill-header{
+    display:inline-flex; align-items:center; gap:7px;
+    font-weight:800; font-size:13.5px; letter-spacing:.02em; text-transform:uppercase;
+    color:var(--ink);
+    background:var(--highlight);
+    border-radius:8px;
+    padding:4px 12px;
+    line-height:1.6;
+  }
+  .pill-header.bad{ background:var(--red-soft); color:var(--red); }
+  .pill-header.good{ background:var(--green-soft); color:var(--green); }
+
+  /* NAV */
+  .nav-dots{
+    position:fixed; bottom:16px; left:50%; transform:translateX(-50%);
+    display:flex; gap:9px; z-index:50;
+  }
+  .nav-dots button{
+    width:9px;height:9px;border-radius:50%;
+    border:1.5px solid rgba(248,243,231,0.75);
+    background:transparent; cursor:pointer; padding:0;
+  }
+  .nav-dots button.active{ background:var(--highlight); border-color:var(--highlight); }
+
+  .arrow-btn{
+    position:fixed; top:50%; transform:translateY(-50%);
+    width:46px; height:46px; border-radius:50%;
+    background:rgba(248,243,231,0.92); border:2px solid var(--ink);
+    color:var(--ink); font-size:20px; cursor:pointer; z-index:50;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:2px 2px 0 rgba(0,0,0,0.15);
+  }
+  .arrow-btn:hover{ background:var(--highlight); }
+  #prevBtn{ left:16px; } #nextBtn{ right:16px; }
+  .counter{
+    position:fixed; top:18px; right:24px; z-index:50;
+    font-family:'Be Vietnam Pro'; font-weight:700; font-size:13px;
+    color:var(--paper); background:var(--ink); padding:4px 12px; border-radius:999px;
+    letter-spacing:.03em;
+  }
+  .brand-logo{
+    position:fixed; top:20px; left:28px; z-index:60;
+    height:23px; width:auto; display:block;
+    filter:drop-shadow(0 1px 1px rgba(0,0,0,0.06));
+  }
+  @media(max-width:700px){ .arrow-btn{display:none;} }
+
+  /* ---------- Slide-specific layouts ---------- */
+
+  /* SLIDE 1 title */
+  .s-title{ justify-content:center; align-items:center; text-align:center; position:relative; }
+  .s-title .flow{
+    display:flex; align-items:center; gap:10px; margin-top:2.4vh; flex-wrap:wrap; justify-content:center;
+  }
+  .s-title .flow .step{
+    display:flex; flex-direction:column; align-items:center; gap:7px;
+    font-weight:800; color:var(--ink); font-size:clamp(13px,1.3vw,18px);
+  }
+  .s-title .flow .step .circ{
+    width:64px;height:64px;border-radius:50%; background:var(--white); border:2.5px solid var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--ink2);
+  }
+  .s-title .flow .arrow{ color:var(--ink-soft); font-size:22px; margin:0 -2px 26px -2px; }
+  .s-title .bigmain{
+    font-size:clamp(36px,5.6vw,68px); font-weight:800; color:var(--ink); line-height:1.15; margin:0;
+  }
+  .s-title .sub2{ font-size:clamp(16px,1.6vw,22px); color:var(--ink-soft); font-weight:600; margin-top:12px; line-height:1.5;}
+  .speech{
+    position:relative; background:var(--white); border:2.5px solid var(--ink); border-radius:20px;
+    padding:14px 22px; font-weight:700; font-style:italic; font-size:clamp(16px,1.6vw,21px); color:var(--ink);
+    max-width:460px; margin-top:3.4vh; line-height:1.55;
+  }
+  .speech::after{
+    content:""; position:absolute; bottom:-14px; left:40px; width:0;height:0;
+    border:14px solid transparent; border-top-color:var(--white); border-bottom:0;
+  }
+  .speech::before{
+    content:""; position:absolute; bottom:-17px; left:38px; width:0;height:0;
+    border:16px solid transparent; border-top-color:var(--ink); border-bottom:0;
+  }
+  .foot-note{ position:absolute; bottom:5vh; font-size:13px; color:var(--muted); font-weight:600; }
+
+  /* SLIDE 2 mistake */
+  .mistake-top{ display:flex; gap:26px; align-items:stretch; margin-top:0.5vh; }
+  .mistake-visual{ flex:0 0 260px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; }
+  .cross-row{ display:flex; align-items:center; gap:8px; }
+  .cross-row svg{ color:var(--ink2); }
+  .cross-row .x{ color:var(--red); font-weight:800; font-size:22px; }
+  .mistake-card{ flex:1; display:flex; flex-direction:column; justify-content:center; position:relative; }
+  .analogy{
+    font-weight:700; font-style:italic; color:var(--red); font-size:clamp(18px,2vw,25px); line-height:1.55; margin:0;
+  }
+  .consequence-row{ display:flex; gap:14px; margin-top:2vh; flex:1; }
+  .consequence-row .card{ flex:1; display:flex; flex-direction:column; align-items:center; text-align:center; gap:8px; justify-content:center; }
+  .consequence-row .card svg{ color:var(--red); }
+  .consequence-row .card p{ font-size:12.5px; font-weight:600; color:var(--text); margin:2px 0 0 0; line-height:1.4;}
+
+  /* SLIDE 3 overview 5 steps */
+  .flow-row{ display:flex; align-items:flex-start; gap:0; margin-top:1.5vh; }
+  .flow-step{ flex:1; display:flex; flex-direction:column; align-items:center; text-align:center; gap:9px; padding:0 6px; }
+  .flow-step .circ{
+    width:76px;height:76px;border-radius:50%; background:var(--white); border:3px solid var(--ink);
+    display:flex; align-items:center; justify-content:center; color:var(--ink2);
+  }
+  .flow-step .label{ font-weight:800; color:var(--ink); font-size:clamp(14px,1.4vw,19px); }
+  .flow-step .desc{ font-size:12.5px; color:var(--ink-soft); font-weight:600; line-height:1.4; }
+  .flow-arrow-mid{ align-self:center; margin-top:32px; color:var(--ink-soft); font-size:24px; flex:0 0 20px; }
+  .quote-strip{
+    margin-top:auto; background:var(--ink); color:var(--paper); border-radius:16px; padding:18px 26px;
+    font-weight:700; font-style:italic; font-size:clamp(18px,2vw,25px); text-align:center; line-height:1.5;
+  }
+
+  /* SLIDE brand pages 4-6 */
+  .brand-head{ display:flex; align-items:center; gap:14px; margin-bottom:0.5vh;}
+  .brand-icon{
+    width:58px;height:58px;border-radius:14px; background:var(--white); border:2.5px solid var(--ink);
+    display:flex; align-items:center; justify-content:center; flex-shrink:0; color:var(--ink2);
+  }
+  .brand-cols{ display:flex; gap:22px; flex:1; min-height:0; }
+  .brand-col{ flex:1; display:flex; flex-direction:column; gap:8px; min-height:0; }
+  .col-title-wrap{ margin-bottom:2px; }
+  .item-card{ display:flex; gap:10px; align-items:flex-start; }
+  .item-card .dot{ width:9px;height:9px;border-radius:50%; background:var(--ink2); margin-top:8px; flex-shrink:0; }
+  .item-card p{ margin:0; font-size:14px; color:var(--text); line-height:1.55; }
+  .item-card .kpi{ display:block; margin-top:5px; font-size:12px; font-weight:700; color:var(--ink2); }
+  .action-card{ background:var(--white); border:2px solid var(--ink); border-radius:14px; padding:9px 14px; }
+
+  /* SLIDE 7 roadmap */
+  .timeline{ position:relative; margin-top:3.5vh; flex:1; display:flex; align-items:flex-start; }
+  .timeline::before{
+    content:""; position:absolute; top:19px; left:5%; right:5%; height:3px; background:var(--ink); opacity:.35;
+  }
+  .tl-col{ flex:1; display:flex; flex-direction:column; align-items:center; padding:0 14px; }
+  .tl-dot{ width:40px;height:40px;border-radius:50%; background:var(--highlight); border:3px solid var(--ink); display:flex; align-items:center; justify-content:center; font-weight:800; color:var(--ink); font-size:13px; z-index:2;}
+  .tl-days{ margin-top:9px; font-weight:800; font-style:italic; color:var(--ink2); font-size:19px;}
+  .tl-card{ margin-top:10px; width:100%; }
+  .tl-card p{ margin:0; font-size:13.5px; line-height:1.5; color:var(--text);}
+  .tl-card .who{ display:block; margin-top:6px; font-size:11.5px; font-weight:700; color:var(--muted);}
+
+  /* SLIDE 8 script */
+  .clock-wrap{ display:flex; gap:26px; flex:1; min-height:0; }
+  .script-list{ flex:1.15; display:flex; flex-direction:column; gap:9px; justify-content:center; }
+  .script-row{ display:flex; align-items:center; gap:12px; }
+  .script-row .min{
+    flex:0 0 62px; text-align:center; font-weight:800; color:var(--white); background:var(--ink2);
+    border-radius:10px; padding:7px 4px; font-size:13px;
+  }
+  .script-row .txt{ flex:1; }
+  .script-row .txt b{ color:var(--ink); font-size:14.5px; }
+  .script-row .txt span{ display:block; font-size:12.3px; color:var(--text); line-height:1.4; margin-top:2px;}
+  .variant-box{ flex:0.85; display:flex; flex-direction:column; gap:10px; justify-content:center; }
+  .variant-box .card{ padding:12px 14px; }
+  .variant-box .card b{ color:var(--ink); font-size:13.5px; }
+  .variant-box .card p{ margin:5px 0 0 0; font-size:12.3px; color:var(--text); line-height:1.5;}
+
+  /* SLIDE 9 closing */
+  .s-close{ justify-content:center; }
+  .remember-grid{ display:flex; gap:16px; margin-top:2vh; }
+  .remember-grid .card{ flex:1; text-align:center; display:flex; flex-direction:column; align-items:center; gap:9px; }
+  .remember-grid .card svg{ color:var(--ink2); }
+  .remember-grid .card p{ font-size:13px; font-weight:600; color:var(--text); margin:0; line-height:1.5; }
+  .cta{ margin-top:auto; text-align:center; }
+  .cta .big{ font-weight:700; font-style:italic; font-size:clamp(22px,2.8vw,36px); color:var(--ink); line-height:1.55; }
+
+  .small-cap{ font-size:11.5px; font-weight:700; letter-spacing:.05em; color:var(--muted); text-transform:uppercase; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+<defs>
+  <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M3 11v2a2 2 0 0 0 2 2h1l3 5V4L6 9H5a2 2 0 0 0-2 2z"/><path d="M13 7c2.5 1.5 2.5 8.5 0 10"/><path d="M17 4c4 3 4 13 0 16"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.7 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.4"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h16.9a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><line x1="12" y1="9" x2="12" y2="13"/><circle cx="12" cy="17" r="0.9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><polyline points="12 6.5 12 12 16 14.5"/></symbol>
+  <symbol id="i-trend-down" viewBox="0 0 24 24"><polyline points="23 18 13.5 8.5 8.5 13.5 1 6"/><polyline points="17 18 23 18 23 12"/></symbol>
+  <symbol id="i-msg-off" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6"/><line x1="19" y1="3" x2="9" y2="15"/></symbol>
+  <symbol id="i-tired" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/><line x1="9" y1="7.4" x2="11" y2="8.6"/><line x1="15" y1="7.4" x2="13" y2="8.6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M22 11.1V12a10 10 0 1 1-6-9.2"/><polyline points="22 4 12 14 9 11"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M4 20c8 1 15-5 16-16C10 5 4 12 4 20z"/><path d="M4 20c3-3 6-6 12-11.5"/></symbol>
+  <symbol id="i-pill" viewBox="0 0 24 24"><rect x="2" y="9" width="20" height="6" rx="3" transform="rotate(-30 12 12)"/><line x1="9.5" y1="6.5" x2="14.5" y2="17.5"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.3 7 12 12 20.7 7"/><line x1="12" y1="22" x2="12" y2="12"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.6.6 1 1.4 1 2.5h6c0-1.1.4-1.9 1-2.5A6 6 0 0 0 12 3z"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="2 6 12 13 22 6"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><polygon points="4 9 8 9 12 5 12 19 8 15 4 15"/><path d="M16 8a4 4 0 0 1 0 8"/></symbol>
+</defs>
+</svg>
+
+<img class="brand-logo" src="data:image/png;base64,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" alt="Aviatek">
+<div class="counter"><span id="curSlide">1</span> / <span id="totSlide">9</span></div>
+<button class="arrow-btn" id="prevBtn" aria-label="Trước">&#8592;</button>
+<button class="arrow-btn" id="nextBtn" aria-label="Sau">&#8594;</button>
+<div class="nav-dots" id="dots"></div>
+
+<div class="deck" id="deck">
+
+  <!-- SLIDE 1 : TITLE -->
+  <section class="slide s-title">
+    <div class="eyebrow"><span class="num">1</span> CHIA SẺ NỘI BỘ</div>
+    <p class="bigmain">Hành trình<br>Khách hàng</p>
+    <p class="sub2">Vận dụng cho Babepapa · Mộc Lâm · F&amp;G/AN'N</p>
+    <div class="flow">
+      <div class="step"><div class="circ"><svg class="icon" width="26" height="26"><use href="#i-megaphone"/></svg></div>BIẾT</div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="circ"><svg class="icon" width="26" height="26"><use href="#i-heart"/></svg></div>THÍCH</div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="circ"><svg class="icon" width="26" height="26"><use href="#i-shield"/></svg></div>TIN</div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="circ"><svg class="icon" width="26" height="26"><use href="#i-cart"/></svg></div>MUA</div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="circ"><svg class="icon" width="26" height="26"><use href="#i-users"/></svg></div>GIỚI THIỆU</div>
+    </div>
+    <div class="speech">"Khách hàng không mua ngay đâu — họ cần đi hết một hành trình."</div>
+    <div class="foot-note">Dùng phím ← → hoặc bấm mũi tên để chuyển slide</div>
+  </section>
+
+  <!-- SLIDE 2 : SAI LẦM LỚN NHẤT -->
+  <section class="slide">
+    <div class="eyebrow"><span class="num">2</span> VẤN ĐỀ THƯỜNG GẶP</div>
+    <h1 class="slide-title">Sai lầm lớn nhất khi bán hàng</h1>
+    <p class="subtitle">Chỉ tập trung <span class="hl-red">CHỐT ĐƠN</span> khi khách còn chưa <span class="hl">Biết – Thích – Tin</span></p>
+    <div class="content">
+      <div class="mistake-top">
+        <div class="mistake-visual card">
+          <div class="cross-row">
+            <svg class="icon" width="30" height="30"><use href="#i-megaphone"/></svg><span class="x">✕</span>
+            <svg class="icon" width="30" height="30"><use href="#i-heart"/></svg><span class="x">✕</span>
+            <svg class="icon" width="30" height="30"><use href="#i-shield"/></svg>
+          </div>
+          <div style="font-size:20px;color:var(--ink-soft)">↓</div>
+          <svg class="icon" width="34" height="34" style="color:var(--red)"><use href="#i-cart"/></svg>
+          <span class="small-cap">Biết x Thích x Tin → Mua</span>
+        </div>
+        <div class="mistake-card card">
+          <p class="analogy">"Giống như vừa gặp người lạ<br>đã hỏi có muốn kết hôn hay không."</p>
+        </div>
+      </div>
+      <div class="consequence-row">
+        <div class="card"><svg class="icon" width="30" height="30"><use href="#i-trend-down"/></svg><p>Quảng cáo tốn kém<br>nhưng không hiệu quả</p></div>
+        <div class="card"><svg class="icon" width="30" height="30"><use href="#i-msg-off"/></svg><p>Tin nhắn, cuộc gọi<br>bị bỏ qua</p></div>
+        <div class="card"><svg class="icon" width="30" height="30"><use href="#i-tired"/></svg><p>Đội ngũ bán hàng<br>mệt mỏi, nản chí</p></div>
+        <div class="card"><svg class="icon" width="30" height="30"><use href="#i-alert"/></svg><p>Doanh thu thất thường,<br>khó tăng trưởng bền vững</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3 : 5 BƯỚC -->
+  <section class="slide">
+    <div class="eyebrow"><span class="num">3</span> KHUNG THAM CHIẾU</div>
+    <h1 class="slide-title">Hành trình 5 bước</h1>
+    <p class="subtitle">Khách hàng không mua ngay — họ luôn đi qua <span class="hl">một hành trình</span></p>
+    <div class="content">
+      <div class="flow-row">
+        <div class="flow-step">
+          <div class="circ"><svg class="icon" width="30" height="30"><use href="#i-megaphone"/></svg></div>
+          <div class="label">1. BIẾT</div>
+          <div class="desc">Khách hàng biết bạn tồn tại</div>
+        </div>
+        <div class="flow-arrow-mid">→</div>
+        <div class="flow-step">
+          <div class="circ"><svg class="icon" width="30" height="30"><use href="#i-heart"/></svg></div>
+          <div class="label">2. THÍCH</div>
+          <div class="desc">Bắt đầu có thiện cảm, quan tâm</div>
+        </div>
+        <div class="flow-arrow-mid">→</div>
+        <div class="flow-step">
+          <div class="circ"><svg class="icon" width="30" height="30"><use href="#i-shield"/></svg></div>
+          <div class="label">3. TIN</div>
+          <div class="desc">Niềm tin xây theo thời gian</div>
+        </div>
+        <div class="flow-arrow-mid">→</div>
+        <div class="flow-step">
+          <div class="circ"><svg class="icon" width="30" height="30"><use href="#i-cart"/></svg></div>
+          <div class="label">4. MUA</div>
+          <div class="desc">Đủ an tâm, thấy phù hợp</div>
+        </div>
+        <div class="flow-arrow-mid">→</div>
+        <div class="flow-step">
+          <div class="circ"><svg class="icon" width="30" height="30"><use href="#i-users"/></svg></div>
+          <div class="label">5. GIỚI THIỆU</div>
+          <div class="desc">Hài lòng, giới thiệu người khác</div>
+        </div>
+      </div>
+      <div class="quote-strip">"Bán hàng không phải là chốt đơn — mà là giúp khách hàng đi hết hành trình."</div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4 : BABEPAPA -->
+  <section class="slide">
+    <div class="eyebrow"><span class="num">4</span> ÁP DỤNG THEO NGÀNH HÀNG</div>
+    <div class="brand-head">
+      <div class="brand-icon"><svg class="icon" width="28" height="28"><use href="#i-heart"/></svg></div>
+      <div>
+        <h1 class="slide-title" style="margin-bottom:0">Babepapa</h1>
+        <p class="subtitle" style="margin:2px 0 0 0">Bristik · RedRoot — D2C Mẹ &amp; bé · Kênh chính: TikTok Shop, Shopee, Zalo OA</p>
+      </div>
+    </div>
+    <div class="content brand-cols">
+      <div class="brand-col">
+        <div class="col-title-wrap"><span class="pill-header good"><svg class="icon" width="15" height="15" style="color:var(--green)"><use href="#i-check"/></svg> Điểm mạnh sẵn có</span></div>
+        <div class="action-card item-card"><span class="dot"></span><p>Bristik là SKU chủ lực, đã có traction thị trường — quy trình đóng gói &amp; Shopee ops đã ổn định.</p></div>
+        <div class="action-card item-card"><span class="dot"></span><p>Từ 8/2026: kênh TikTok Babepapa được bàn giao lại cho phụ trách Marketing, có vị trí giám sát riêng theo dõi kênh — thời điểm tốt để chuẩn hoá lại tần suất nội dung.</p></div>
+      </div>
+      <div class="brand-col">
+        <div class="col-title-wrap"><span class="pill-header bad"><svg class="icon" width="15" height="15" style="color:var(--red)"><use href="#i-target"/></svg> Hành động ưu tiên ngay</span></div>
+        <div class="action-card item-card"><span class="dot"></span><p><b>BIẾT</b> — Lên lịch đăng 4–5 bài/video/tuần cố định, ưu tiên nội dung kiến thức thay vì quảng cáo thuần.<span class="kpi">KPI: số bài/tuần, reach mới</span></p></div>
+        <div class="action-card item-card"><span class="dot"></span><p><b>TIN</b> — Tổng hợp review khách cũ thành case study tái sử dụng hàng tháng.<span class="kpi">KPI: số case study mới/tháng</span></p></div>
+        <div class="action-card item-card"><span class="dot"></span><p><b>GIỚI THIỆU</b> — Thêm mã giảm giá "giới thiệu bạn bè" vào chăm sóc sau bán trên Zalo OA.<span class="kpi">KPI: đơn hàng từ mã giới thiệu</span></p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5 : MỘC LÂM -->
+  <section class="slide">
+    <div class="eyebrow"><span class="num">5</span> ÁP DỤNG THEO NGÀNH HÀNG</div>
+    <div class="brand-head">
+      <div class="brand-icon"><svg class="icon" width="28" height="28"><use href="#i-pill"/></svg></div>
+      <div>
+        <h1 class="slide-title" style="margin-bottom:0">Mộc Lâm</h1>
+        <p class="subtitle" style="margin:2px 0 0 0">Dược phẩm · TPCN — D2C · Kênh chính: Shopee, cần bổ sung Facebook/Zalo OA</p>
+      </div>
+    </div>
+    <div class="content brand-cols">
+      <div class="brand-col">
+        <div class="col-title-wrap"><span class="pill-header good"><svg class="icon" width="15" height="15" style="color:var(--green)"><use href="#i-check"/></svg> Vì sao cần ưu tiên</span></div>
+        <div class="action-card item-card"><span class="dot"></span><p>Biên lợi nhuận cao nhất trong 3 ngành nhưng đang <b>đầu tư dưới mức</b> — cơ hội tăng trưởng còn nhiều.</p></div>
+        <div class="action-card item-card"><span class="dot"></span><p>Rủi ro nhận thức cao hơn hẳn (khách "uống vào người") → bước <b>TIN</b> quan trọng hơn mọi ngành hàng khác.</p></div>
+      </div>
+      <div class="brand-col">
+        <div class="col-title-wrap"><span class="pill-header bad"><svg class="icon" width="15" height="15" style="color:var(--red)"><use href="#i-target"/></svg> Hành động ưu tiên ngay</span></div>
+        <div class="action-card item-card"><span class="dot"></span><p><b>BIẾT</b> — Đẩy nội dung kiến thức sức khoẻ (bài dài, Zalo OA) thay vì video ngắn giải trí.<span class="kpi">KPI: bài kiến thức/tháng</span></p></div>
+        <div class="action-card item-card"><span class="dot"></span><p><b>TIN</b> — Mọi nội dung kèm giấy phép/chứng nhận + feedback có số liệu cụ thể, không overclaim.<span class="kpi">KPI: case study có số liệu; 0 khiếu nại</span></p></div>
+        <div class="action-card item-card"><span class="dot"></span><p><b>MUA</b> — Áp dụng kịch bản tư vấn 1-1 hỏi triệu chứng trước khi gợi ý sản phẩm (xem slide sau).<span class="kpi">KPI: tỷ lệ chuyển đổi sau tư vấn</span></p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6 : F&G -->
+  <section class="slide">
+    <div class="eyebrow"><span class="num">6</span> ÁP DỤNG THEO NGÀNH HÀNG</div>
+    <div class="brand-head">
+      <div class="brand-icon"><svg class="icon" width="28" height="28"><use href="#i-box"/></svg></div>
+      <div>
+        <h1 class="slide-title" style="margin-bottom:0">F&amp;G / AN'N</h1>
+        <p class="subtitle" style="margin:2px 0 0 0">Nguyên liệu pha chế — B2B · Kênh chính: tiếp cận trực tiếp, GT</p>
+      </div>
+    </div>
+    <div class="content brand-cols">
+      <div class="brand-col">
+        <div class="col-title-wrap"><span class="pill-header good"><svg class="icon" width="15" height="15" style="color:var(--green)"><use href="#i-check"/></svg> Đặc thù cần lưu ý</span></div>
+        <div class="action-card item-card"><span class="dot"></span><p>Đây là ngành hàng <b>thí điểm</b> — ưu tiên thu thập dữ liệu bán hàng thật trước khi mở rộng ngân sách.</p></div>
+        <div class="action-card item-card"><span class="dot"></span><p>Khách B2B quyết định chậm hơn, cần thông số kỹ thuật ổn định qua nhiều lô hàng, không phải lời nói.</p></div>
+      </div>
+      <div class="brand-col">
+        <div class="col-title-wrap"><span class="pill-header bad"><svg class="icon" width="15" height="15" style="color:var(--red)"><use href="#i-target"/></svg> Hành động ưu tiên ngay</span></div>
+        <div class="action-card item-card"><span class="dot"></span><p><b>BIẾT</b> — Lập danh sách khách hàng tiềm năng theo khu vực + lịch hẹn gặp định kỳ.<span class="kpi">KPI: số khách tiếp cận/tháng</span></p></div>
+        <div class="action-card item-card"><span class="dot"></span><p><b>TIN</b> — Chuẩn hoá bộ mẫu thử + thông số kỹ thuật (độ brix, HSD, quy cách) gửi kèm mỗi lần tiếp cận.<span class="kpi">KPI: mẫu thử gửi/tháng</span></p></div>
+        <div class="action-card item-card"><span class="dot"></span><p><b>GIỚI THIỆU</b> — Chủ động xin giới thiệu sau đơn hàng lặp lại lần 2–3.<span class="kpi">KPI: khách mới từ giới thiệu/quý</span></p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7 : ROADMAP -->
+  <section class="slide">
+    <div class="eyebrow"><span class="num">7</span> LỘ TRÌNH TRIỂN KHAI</div>
+    <h1 class="slide-title">30 – 60 – 90 ngày</h1>
+    <p class="subtitle">Bắt đầu từ hành động <span class="hl">không tốn thêm chi phí</span>, rồi mở rộng dần</p>
+    <div class="content">
+      <div class="timeline">
+        <div class="tl-col">
+          <div class="tl-dot">30</div>
+          <div class="tl-days">Ngày 30</div>
+          <div class="tl-card card"><p>Thêm bước <b>xin giới thiệu</b> vào chăm sóc sau bán (Zalo OA) — cả 3 ngành hàng.<span class="who">Toàn bộ Business/CSKH</span></p></div>
+          <div class="tl-card card"><p>Áp dụng <b>kịch bản tư vấn 1-1</b> chuẩn hoá cho Mộc Lâm &amp; F&amp;G.<span class="who">Sales/CSKH</span></p></div>
+        </div>
+        <div class="tl-col">
+          <div class="tl-dot">60</div>
+          <div class="tl-days">Ngày 60</div>
+          <div class="tl-card card"><p>Xây thư viện <b>case study có số liệu</b> cho Bristik và Mộc Lâm.<span class="who">Phòng Marketing</span></p></div>
+          <div class="tl-card card"><p>Chuẩn hoá <b>bộ mẫu thử &amp; thông số</b> cho F&amp;G.<span class="who">Business F&amp;G</span></p></div>
+        </div>
+        <div class="tl-col">
+          <div class="tl-dot">90</div>
+          <div class="tl-days">Ngày 90</div>
+          <div class="tl-card card"><p>Đưa <b>5 KPI hành trình khách hàng</b> vào báo cáo định kỳ trên Lark CRM.<span class="who">Quản lý ngành hàng</span></p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 8 : SCRIPT -->
+  <section class="slide">
+    <div class="eyebrow"><span class="num">8</span> CÔNG CỤ ÁP DỤNG</div>
+    <h1 class="slide-title">Kịch bản tư vấn 1-1</h1>
+    <p class="subtitle">Giới hạn <span class="hl">10–12 phút / khách</span> — đi đúng hành trình mà không kéo dài</p>
+    <div class="content clock-wrap">
+      <div class="script-list">
+        <div class="script-row"><div class="min">1–2'</div><div class="txt"><b>Mở đầu &amp; tạo thiện cảm</b><span>Chào tên khách, hỏi thăm ngắn, không giới thiệu sản phẩm ngay</span></div></div>
+        <div class="script-row"><div class="min">2'</div><div class="txt"><b>Xác định nhu cầu thật</b><span>Tối đa 2–3 câu hỏi mở về vấn đề, nhu cầu</span></div></div>
+        <div class="script-row"><div class="min">3'</div><div class="txt"><b>Đưa giải pháp + bằng chứng</b><span>1 sản phẩm phù hợp nhất, kèm 1 bằng chứng cụ thể</span></div></div>
+        <div class="script-row"><div class="min">2'</div><div class="txt"><b>Xử lý băn khoăn</b><span>Trả lời ngắn gọn 1 băn khoăn chính, không tranh luận kéo dài</span></div></div>
+        <div class="script-row"><div class="min">1–2'</div><div class="txt"><b>Hướng dẫn chốt đơn</b><span>Nêu rõ bước tiếp theo, quy trình đơn giản</span></div></div>
+        <div class="script-row"><div class="min">1'</div><div class="txt"><b>Xin giới thiệu / hẹn chăm sóc</b><span>Cảm ơn, hẹn lịch chăm sóc, xin phép giới thiệu nếu hài lòng</span></div></div>
+      </div>
+      <div class="variant-box">
+        <div class="card"><b>Babepapa</b><p>Nhấn mạnh trải nghiệm thật của mẹ bỉm sữa khác — quyết định theo cảm xúc, đồng cảnh ngộ.</p></div>
+        <div class="card"><b>Mộc Lâm</b><p>Bắt buộc nêu giấy phép/chứng nhận, tuyệt đối không dùng từ khẳng định tuyệt đối.</p></div>
+        <div class="card"><b>F&amp;G (B2B)</b><p>Quá 10–12' → hẹn gửi mẫu thử &amp; báo giá qua email trong 24h, không kéo dài cuộc gọi.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 9 : CLOSING -->
+  <section class="slide s-close">
+    <div class="eyebrow" style="align-self:center"><span class="num">9</span> GHI NHỚ</div>
+    <h1 class="slide-title" style="align-self:center;text-align:center">3 điều mang theo</h1>
+    <div class="content" style="justify-content:center;">
+      <div class="remember-grid">
+        <div class="card"><svg class="icon" width="32" height="32"><use href="#i-repeat"/></svg><p><b>Xuất hiện đều đặn</b><br>tạo sự chú ý, chú ý tạo cơ hội.</p></div>
+        <div class="card"><svg class="icon" width="32" height="32"><use href="#i-shield"/></svg><p><b>Niềm tin đến từ bằng chứng</b><br>không phải lời nói hay quảng cáo.</p></div>
+        <div class="card"><svg class="icon" width="32" height="32"><use href="#i-users"/></svg><p><b>Đừng quên xin giới thiệu</b><br>đây là khoảng trống lớn nhất hiện nay.</p></div>
+      </div>
+      <div class="cta">
+        <p class="big">"Khách hàng không mua vì bạn bán giỏi.<br>Họ mua vì họ tin tưởng hành trình bạn dẫn dắt."</p>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  const deck = document.getElementById('deck');
+  const total = slides.length;
+  let idx = 0;
+  document.getElementById('totSlide').textContent = total;
+
+  const dotsWrap = document.getElementById('dots');
+  slides.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.addEventListener('click', () => go(i));
+    dotsWrap.appendChild(b);
+  });
+
+  function render(){
+    deck.style.transform = `translateX(-${idx*100}vw)`;
+    document.getElementById('curSlide').textContent = idx+1;
+    [...dotsWrap.children].forEach((d,i)=>d.classList.toggle('active', i===idx));
+  }
+  function go(i){ idx = Math.max(0, Math.min(total-1, i)); render(); }
+  document.getElementById('nextBtn').addEventListener('click', ()=>go(idx+1));
+  document.getElementById('prevBtn').addEventListener('click', ()=>go(idx-1));
+  window.addEventListener('keydown', (e)=>{
+    if(['ArrowRight','PageDown',' '].includes(e.key)) { go(idx+1); e.preventDefault(); }
+    if(['ArrowLeft','PageUp'].includes(e.key)) { go(idx-1); e.preventDefault(); }
+    if(e.key === 'Home') go(0);
+    if(e.key === 'End') go(total-1);
+  });
+  let touchX=null;
+  window.addEventListener('touchstart', e=>touchX=e.touches[0].clientX);
+  window.addEventListener('touchend', e=>{
+    if(touchX===null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if(dx>50) go(idx-1); else if(dx<-50) go(idx+1);
+    touchX=null;
+  });
+  render();
+</script>
+</body>
+</html>
